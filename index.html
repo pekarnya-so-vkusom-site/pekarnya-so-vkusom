@@ -1,152 +1,222 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пекарня со вкусом</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff8ef;color:#392719}
+header{background:#713d24;color:white;text-align:center;padding:55px 20px}
+header h1{font-size:clamp(34px,7vw,58px);margin:0}
+header p{font-size:18px;margin:12px 0 0;color:#f5ddbd}
+.intro{text-align:center;padding:28px 15px}
+.intro h2{color:#8b4b28}
+.search{display:block;width:min(600px,90%);margin:20px auto;padding:15px;border:2px solid #d6ad82;border-radius:12px;font-size:17px}
+.categories{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 15px 20px}
+button{border:0;background:#ead4b9;color:#57351f;padding:11px 17px;border-radius:25px;cursor:pointer;font-size:15px}
+button.active,button:hover{background:#874b2b;color:white}
+main{max-width:1100px;margin:auto;padding:10px 18px 50px}
+h2.section{color:#824626;border-bottom:2px solid #e6c8a5;padding-bottom:10px;margin-top:35px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.item{background:white;border:1px solid #ecd8c2;border-radius:14px;padding:18px;box-shadow:0 3px 12px #6b3b1710}
+.item h3{margin:0 0 10px;font-size:18px}
+.weight{color:#8c7968;font-size:14px}
+.price{font-size:20px;font-weight:bold;color:#a45128;margin-top:12px}
+#searchStatus{text-align:center;color:#79583f;min-height:22px}
+.hidden{display:none!important}
+footer{background:#713d24;color:white;text-align:center;padding:25px}
+@media(max-width:500px){header{padding:40px 12px}.item{padding:15px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Пекарня со вкусом</h1>
+<p>Свежая выпечка с душой и заботой</p>
+</header>
+
+<section class="intro">
+<h2>Добро пожаловать!</h2>
+<p>Ароматная выпечка, домашние пироги и свежий хлеб.</p>
+<input class="search" id="productSearch" type="search" placeholder="🔎 Найти любимую выпечку...">
+<p id="searchStatus">Выберите категорию или найдите товар по названию.</p>
+</section>
+
+<nav class="categories" id="categories">
+<button class="active" data-category="all">Всё</button>
+<button data-category="Пироги на заказ">Пироги на заказ</button>
+<button data-category="Жареные пирожки">Жареные пирожки</button>
+<button data-category="Печёные пирожки">Печёные пирожки</button>
+<button data-category="Открытые пироги">Открытые пироги</button>
+<button data-category="Ватрушки">Ватрушки</button>
+<button data-category="Слоёные пирожки">Слоёные пирожки</button>
+<button data-category="Пицца">Пицца</button>
+<button data-category="Другая выпечка">Другая выпечка</button>
+<button data-category="Хлеб и батоны">Хлеб и батоны</button>
+</nav>
+
+<main id="catalog"></main>
+
+<footer>
+<p><strong>Пекарня со вкусом</strong></p>
+<p>Спасибо, что выбираете нашу выпечку!</p>
+</footer>
+
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  const search = document.getElementById("productSearch");
-  const status = document.getElementById("searchStatus");
-  const panels = [...document.querySelectorAll(".panel")];
-  const tabs = [...document.querySelectorAll(".tab")];
+const products = [
+["Пирог с клубникой","Пироги на заказ","1 кг — 1040 ₽ · 0,5 кг — 725 ₽"],
+["Пирог с яблоками","Пироги на заказ","765 ₽ / кг"],
+["Пирог с вишней","Пироги на заказ","1 кг — 1045 ₽ · 0,5 кг — 730 ₽"],
+["Пирог с брусникой","Пироги на заказ","920 ₽ / кг"],
+["Пирог с брусникой и яблоком","Пироги на заказ","890 ₽ / кг"],
+["Пирог с чёрной смородиной","Пироги на заказ","920 ₽ / кг"],
+["Пирог с творогом","Пироги на заказ","910 ₽ / кг"],
+["Пирог с мясом (свинина)","Пироги на заказ","1010 ₽ / кг"],
+["Пирог с курицей","Пироги на заказ","980 ₽ / кг"],
+["Пирог с ветчиной и сыром","Пироги на заказ","1040 ₽ / кг"],
+["Пирог с рыбой (треска)","Пироги на заказ","1530 ₽ / кг"],
+["Пирог с капустой","Пироги на заказ","1 кг — 810 ₽ · 0,5 кг — 580 ₽"],
+["Пирог с зелёным луком и яйцом","Пироги на заказ","1025 ₽ / кг"],
+["Хачапури по-аджарски","Пироги на заказ","735 ₽ / 500 г"],
 
-  let activePanel = panels.find(p => p.classList.contains("active"))?.id
-    || panels[0]?.id;
+["Беляш с мясом","Жареные пирожки","100 г · 61 ₽"],
+["Пирожок жареный с капустой","Жареные пирожки","90 г · 41 ₽"],
+["Пирожок жареный с картофелем","Жареные пирожки","90 г · 40 ₽"],
+["Пирожок жареный с мясом","Жареные пирожки","90 г · 53 ₽"],
+["Чебурек с мясом","Жареные пирожки","130 г · 64 ₽"],
 
-  // Скрытие элементов должно работать даже при CSS Grid/Flex.
-  const style = document.createElement("style");
-  style.textContent = `
-    [hidden] {
-      display: none !important;
-    }
-  `;
-  document.head.appendChild(style);
+["С зелёным луком и яйцом","Печёные пирожки","80 г · 45 ₽"],
+["С капустой","Печёные пирожки","80 г · 39 ₽"],
+["С картофелем","Печёные пирожки","80 г · 38 ₽"],
+["С мясом и рисом","Печёные пирожки","80 г · 45 ₽"],
+["С мясом","Печёные пирожки","80 г · 51 ₽"],
+["С яблоками","Печёные пирожки","80 г · 44 ₽"],
+["С яблоками и брусникой","Печёные пирожки","80 г · 46 ₽"],
+["Рыбник с треской","Печёные пирожки","90 г · 72 ₽"],
 
-  function normalize(text) {
-    return text
-      .toLocaleLowerCase("ru")
-      .replace(/ё/g, "е")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
+["С брусникой","Открытые пироги","300 г · 140 ₽"],
+["С творогом","Открытые пироги","300 г · 130 ₽"],
+["С яблоками","Открытые пироги","300 г · 115 ₽"],
+["С вишнёвым джемом","Открытые пироги","300 г · 140 ₽"],
 
-  function showTab(id) {
-    activePanel = id;
+["С брусникой","Ватрушки","75 г · 48 ₽"],
+["С творогом","Ватрушки","75 г · 44 ₽"],
+["С вишнёвым джемом","Ватрушки","75 г · 47 ₽"],
 
-    tabs.forEach(tab => {
-      const selected = tab.dataset.tab === id;
-      tab.classList.toggle("active", selected);
-      tab.setAttribute("aria-selected", selected);
-    });
+["С джемом (вишня)","Слоёные пирожки","90 г · 72 ₽"],
+["С джемом (клубника)","Слоёные пирожки","90 г · 70 ₽"],
+["С творогом","Слоёные пирожки","90 г · 69 ₽"],
+["С яблоком","Слоёные пирожки","90 г · 64 ₽"],
 
-    panels.forEach(panel => {
-      panel.classList.toggle("active", panel.id === id);
-    });
-  }
+["Пицца «Турецкая»","Пицца","230 г · 90 ₽"],
+["Пицца с куриным филе","Пицца","130 г · 63 ₽"],
+["Пицца с колбасой","Пицца","110 г · 60 ₽"],
+["Пицца с колбасой","Пицца","250 г · 97 ₽"],
+["Пицца с крабовыми палочками","Пицца","110 г · 59 ₽"],
+["Пицца с сосисками","Пицца","110 г · 57 ₽"],
+["Пицца с сыром","Пицца","110 г · 67 ₽"],
+["Лодочка с сосиской и сыром","Пицца","150 г · 83 ₽"],
 
-  function searchProducts() {
-    const query = normalize(search?.value || "");
-    let total = 0;
+["Самса с курицей","Другая выпечка","100 г · 72 ₽"],
+["Сочень с брусникой","Другая выпечка","80 г · 49 ₽"],
+["Сочень с творогом","Другая выпечка","80 г · 45 ₽"],
+["Сосиска в тесте","Другая выпечка","100 г · 52 ₽"],
+["Хачапури с колбасой и сыром","Другая выпечка","90 г · 69 ₽"],
+["Хачапури с яйцом и сыром","Другая выпечка","90 г · 66 ₽"],
+["Булочка «Чайная» с творогом и изюмом","Другая выпечка","100 г · 45 ₽"],
+["Плюшка «Московская»","Другая выпечка","100 г · 31 ₽"],
+["Булочка с маком «Косичка»","Другая выпечка","70 г · 31 ₽"],
+["Булочка к кофе","Другая выпечка","70 г · 30 ₽"],
 
-    panels.forEach(panel => {
-      let count = 0;
+["Хлеб «Чинар» (лепёшка)","Хлеб и батоны","250 г · 50 ₽"],
+["Хлеб ржано-пшеничный в нарезку","Хлеб и батоны","350 г · 46 ₽"],
+["Хлеб ржано-пшеничный","Хлеб и батоны","350 г · 43 ₽"],
+["Хлеб «Пшеничный» в нарезку","Хлеб и батоны","400 г · 53 ₽"],
+["Хлеб «Пшеничный»","Хлеб и батоны","400 г · 50 ₽"],
+["Батон «Нарезной» в нарезку","Хлеб и батоны","350 г · 53 ₽"],
+["Батон «Нарезной»","Хлеб и батоны","350 г · 51 ₽"],
+["Багет французский","Хлеб и батоны","180 г · 38 ₽"]
+];
 
-      // Ищем товары по всему тексту карточки.
-      panel.querySelectorAll(".item").forEach(item => {
-        const match = normalize(item.textContent).includes(query);
+const catalog = document.getElementById("catalog");
+const search = document.getElementById("productSearch");
+const status = document.getElementById("searchStatus");
+const buttons = [...document.querySelectorAll("[data-category]")];
+let selected = "all";
 
-        item.hidden = query !== "" && !match;
+function normalize(value){
+ return value.toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
+}
 
-        if (match) count++;
-      });
+function render(){
+ const query = normalize(search.value);
+ const filtered = products.filter(p =>
+  (selected === "all" || p[1] === selected) &&
+  normalize(p.join(" ")).includes(query)
+ );
 
-      // Скрываем пустые категории.
-      panel.querySelectorAll(".category").forEach(category => {
-        const grid = category.nextElementSibling;
+ catalog.innerHTML = "";
+ const groups = {};
 
-        if (!grid || !grid.classList.contains("grid")) return;
+ filtered.forEach(p => {
+  if(!groups[p[1]]) groups[p[1]] = [];
+  groups[p[1]].push(p);
+ });
 
-        const hasVisibleItems = [...grid.querySelectorAll(".item")]
-          .some(item => !item.hidden);
+ Object.entries(groups).forEach(([category,items]) => {
+  const section = document.createElement("section");
+  const heading = document.createElement("h2");
+  heading.className = "section";
+  heading.textContent = category;
+  section.appendChild(heading);
 
-        category.hidden = query !== "" && !hasVisibleItems;
-        grid.hidden = query !== "" && !hasVisibleItems;
-      });
+  const grid = document.createElement("div");
+  grid.className = "grid";
 
-      panel.dataset.matches = count;
-      total += count;
-    });
+  items.forEach(p => {
+   const card = document.createElement("article");
+   card.className = "item";
 
-    if (query) {
-      panels.forEach(panel => {
-        panel.classList.toggle(
-          "active",
-          Number(panel.dataset.matches) > 0
-        );
-      });
+   const name = document.createElement("h3");
+   name.textContent = p[0];
 
-      tabs.forEach(tab => {
-        const panel = document.getElementById(tab.dataset.tab);
-        const found = panel && Number(panel.dataset.matches) > 0;
+   const weight = document.createElement("div");
+   weight.className = "weight";
+   weight.textContent = p[2].match(/^\d+\s*г/)?.[0] || "";
 
-        tab.classList.toggle("active", !!found);
-        tab.setAttribute("aria-selected", !!found);
-      });
+   const price = document.createElement("div");
+   price.className = "price";
+   price.textContent = p[2];
 
-      if (status) {
-        status.textContent = total
-          ? `Найдено товаров: ${total}`
-          : "Ничего не найдено. Попробуйте другое название.";
-      }
-    } else {
-      panels.forEach(panel => {
-        panel.querySelectorAll(".item, .category, .grid")
-          .forEach(element => {
-            element.hidden = false;
-          });
-      });
-
-      showTab(activePanel);
-
-      if (status) {
-        status.textContent =
-          "Выберите раздел или найдите товар по названию.";
-      }
-    }
-  }
-
-  // Переключение разделов.
-  tabs.forEach(tab => {
-    tab.addEventListener("click", () => {
-      showTab(tab.dataset.tab);
-      searchProducts();
-    });
+   card.append(name,weight,price);
+   grid.appendChild(card);
   });
 
-  // Поиск при вводе каждого символа.
-  if (search) {
-    search.addEventListener("input", searchProducts);
+  section.appendChild(grid);
+  catalog.appendChild(section);
+ });
 
-    // Escape очищает строку поиска.
-    search.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        search.value = "";
-        searchProducts();
-      }
-    });
-  }
+ status.textContent = filtered.length
+  ? `Найдено товаров: ${filtered.length}`
+  : "Ничего не найдено. Попробуйте другое название.";
+}
 
-  // Карточки популярных товаров.
-  document.querySelectorAll("[data-pick]").forEach(card => {
-    card.addEventListener("click", () => {
-      if (!search) return;
-
-      search.value = card.dataset.pick;
-      searchProducts();
-
-      document.getElementById("catalog")
-        ?.scrollIntoView({ behavior: "smooth" });
-    });
-  });
-
-  if (activePanel) showTab(activePanel);
-  searchProducts();
+buttons.forEach(button => {
+ button.addEventListener("click",()=>{
+  selected = button.dataset.category;
+  buttons.forEach(b=>b.classList.toggle("active",b===button));
+  render();
+ });
 });
+
+search.addEventListener("input",render);
+render();
 </script>
+
+</body>
+</html>
+
+
 
