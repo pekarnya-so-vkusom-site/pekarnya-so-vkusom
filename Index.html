@@ -1,1 +1,152 @@
 
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const search = document.getElementById("productSearch");
+  const status = document.getElementById("searchStatus");
+  const panels = [...document.querySelectorAll(".panel")];
+  const tabs = [...document.querySelectorAll(".tab")];
+
+  let activePanel = panels.find(p => p.classList.contains("active"))?.id
+    || panels[0]?.id;
+
+  // Скрытие элементов должно работать даже при CSS Grid/Flex.
+  const style = document.createElement("style");
+  style.textContent = `
+    [hidden] {
+      display: none !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  function normalize(text) {
+    return text
+      .toLocaleLowerCase("ru")
+      .replace(/ё/g, "е")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function showTab(id) {
+    activePanel = id;
+
+    tabs.forEach(tab => {
+      const selected = tab.dataset.tab === id;
+      tab.classList.toggle("active", selected);
+      tab.setAttribute("aria-selected", selected);
+    });
+
+    panels.forEach(panel => {
+      panel.classList.toggle("active", panel.id === id);
+    });
+  }
+
+  function searchProducts() {
+    const query = normalize(search?.value || "");
+    let total = 0;
+
+    panels.forEach(panel => {
+      let count = 0;
+
+      // Ищем товары по всему тексту карточки.
+      panel.querySelectorAll(".item").forEach(item => {
+        const match = normalize(item.textContent).includes(query);
+
+        item.hidden = query !== "" && !match;
+
+        if (match) count++;
+      });
+
+      // Скрываем пустые категории.
+      panel.querySelectorAll(".category").forEach(category => {
+        const grid = category.nextElementSibling;
+
+        if (!grid || !grid.classList.contains("grid")) return;
+
+        const hasVisibleItems = [...grid.querySelectorAll(".item")]
+          .some(item => !item.hidden);
+
+        category.hidden = query !== "" && !hasVisibleItems;
+        grid.hidden = query !== "" && !hasVisibleItems;
+      });
+
+      panel.dataset.matches = count;
+      total += count;
+    });
+
+    if (query) {
+      panels.forEach(panel => {
+        panel.classList.toggle(
+          "active",
+          Number(panel.dataset.matches) > 0
+        );
+      });
+
+      tabs.forEach(tab => {
+        const panel = document.getElementById(tab.dataset.tab);
+        const found = panel && Number(panel.dataset.matches) > 0;
+
+        tab.classList.toggle("active", !!found);
+        tab.setAttribute("aria-selected", !!found);
+      });
+
+      if (status) {
+        status.textContent = total
+          ? `Найдено товаров: ${total}`
+          : "Ничего не найдено. Попробуйте другое название.";
+      }
+    } else {
+      panels.forEach(panel => {
+        panel.querySelectorAll(".item, .category, .grid")
+          .forEach(element => {
+            element.hidden = false;
+          });
+      });
+
+      showTab(activePanel);
+
+      if (status) {
+        status.textContent =
+          "Выберите раздел или найдите товар по названию.";
+      }
+    }
+  }
+
+  // Переключение разделов.
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      showTab(tab.dataset.tab);
+      searchProducts();
+    });
+  });
+
+  // Поиск при вводе каждого символа.
+  if (search) {
+    search.addEventListener("input", searchProducts);
+
+    // Escape очищает строку поиска.
+    search.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        search.value = "";
+        searchProducts();
+      }
+    });
+  }
+
+  // Карточки популярных товаров.
+  document.querySelectorAll("[data-pick]").forEach(card => {
+    card.addEventListener("click", () => {
+      if (!search) return;
+
+      search.value = card.dataset.pick;
+      searchProducts();
+
+      document.getElementById("catalog")
+        ?.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  if (activePanel) showTab(activePanel);
+  searchProducts();
+});
+</script>
+
